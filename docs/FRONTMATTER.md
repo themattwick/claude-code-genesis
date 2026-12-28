@@ -8,8 +8,8 @@ it makes entries filterable, gives them a lifecycle, and powers `BRAIN/INDEX.md`
 
 ```yaml
 ---
-type: decision          # checkpoint | session | decision | bug | learning | pattern | handoff | glossary | removal | reference | spec | experiment | unicorn | note
-status: active          # active | superseded | archived
+type: decision          # checkpoint | session | decision | bug | learning | pattern | handoff | glossary | removal | reference | spec | experiment | unicorn | note | context | tool | audit | index
+status: active          # active | proposed | tested | done | superseded | archived | skeleton
 date: 2026-06-12        # ISO date (YYYY-MM-DD)
 tags: [auth, jwt]       # free-form, lowercase
 supersedes: 2026-05-01-old-auth.md     # optional — this entry replaces that one

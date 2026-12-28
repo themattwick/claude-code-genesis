@@ -32,4 +32,5 @@ type_folders:
 attachments: attachments/<bundle>/ next to the note they belong to
 
 required_fields: [type, status, date, tags, summary]
-statuses: [active, skeleton, superseded, archived]
+statuses: [active, proposed, tested, done, skeleton, superseded, archived]
+types: [checkpoint, session, decision, bug, learning, pattern, handoff, glossary, reference, spec, removal, experiment, unicorn, note, context, tool, audit, index]

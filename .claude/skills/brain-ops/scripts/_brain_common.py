@@ -49,10 +49,16 @@ VALID_TYPES = {"checkpoint", "session", "decision", "bug", "learning",
                "pattern", "handoff", "glossary", "reference", "spec", "removal",
                # brain 1.15.0: experiment cards, standout findings, and plain notes
                # that sit directly in a PARA bucket or project folder.
-               "experiment", "unicorn", "note"}
+               "experiment", "unicorn", "note",
+               # Types listed in the BRAIN hub taxonomy (system/taxonomy.yaml):
+               # folder entry files, tool descriptions, audit results, generated lists.
+               "context", "tool", "audit", "index"}
 # `skeleton` is written by the PreCompact hook and finished by the SessionStart hook;
 # it is a real status, so hygiene must not report it as unknown.
-VALID_STATUSES = {"active", "superseded", "archived", "skeleton"}
+# `proposed`, `tested` and `done` track experiment and project cards (BRAIN hub
+# taxonomy); without them hygiene reported every such card as an unknown status.
+VALID_STATUSES = {"active", "proposed", "tested", "done", "superseded", "archived",
+                  "skeleton"}
 
 # Trust fields (optional). Adapted from the continuous-learning-v2 skill in ECC
 # (affaan-m/ECC), MIT. `confidence` says how sure we are; `scope` says where the
