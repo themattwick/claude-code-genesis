@@ -22,14 +22,18 @@ Guard against that by making step 1 produce something you can be checked against
   filled from a filename.
 - "Becomes": `decision`, `bug`, `learning`, `pattern`, or `nothing — superseded by
   <path>`. A source that yields nothing durable is still retired in step 3.
-- Last column: search `learnings/`, `patterns/` and `bugs/` for an active entry with the
+- Last column: search `areas/learnings/`, `areas/patterns/` and the project's `bugs/`
+  (flat 1.0 layout: `learnings/`, `patterns/`, `bugs/`), preferably with
+  `brain-search query "<root cause>" --root BRAIN --top 5`, for an active entry with the
   same root cause (grep the title words and tags). Same cause, different symptom →
   add a line to *Examples* of the existing entry instead of writing a new one. Write the
   path found, or `none — searched <terms>`. An empty cell is not allowed.
 
 ## 2. Synthesize
 
-Write durable entries under `decisions/`, `bugs/`, `learnings/` or `patterns/`. Give each
+Write durable entries under `projects/<project>/decisions/`, `projects/<project>/bugs/`,
+`areas/learnings/` or `areas/patterns/` (flat 1.0 layout: `decisions/`, `bugs/`,
+`learnings/`, `patterns/`). Give each
 frontmatter with `tags` and `links:` back to its sources.
 
 - learnings and patterns: `../templates/entries/learning-pattern.md` — 4–8 sentences, a
@@ -42,7 +46,10 @@ frontmatter with `tags` and `links:` back to its sources.
 ## 3. Retire the sources
 
 Set `status: archived` on every checkpoint or session you consolidated. Never delete —
-history stays, it just leaves the active set.
+history stays, it just leaves the active set. In the PARA layout, also move each retired
+source into `archives/` with `git mv` (for example
+`git mv BRAIN/projects/checkpoints/<file>.md BRAIN/archives/checkpoints/`), and update
+links that pointed at the old path.
 
 ## 4. Supersede, where an entry replaces another
 

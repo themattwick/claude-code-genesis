@@ -1,0 +1,56 @@
+# Konfiguracja brain-search. Każdy klucz jest wymagany; nieznany klucz, duplikat albo zły typ to błąd (kod 1).
+# Zmiana w częściach: język, stemmer, fields, fragments i exclude wymaga ponownego `brain-search index`.
+
+language = "pl"        # "pl" albo "en"; bez zgadywania z korpusu
+stemmer_passes = 2     # ile razy obciąć końcówkę: 0 wyłącza stemmer, 1 = wariant B2, 2 = wariant B3
+
+[stemmer]
+min_stem_chars = 4             # rdzeń nie będzie krótszy
+min_token_chars = 2            # krótsze słowa są pomijane
+consonant_alternations = true  # wymiany spółgłosek: „-cie” → „-t”, „-dzie” → „-d”, „-k” → „-c”
+min_chars_cie = 7              # od ilu znaków słowa stosować wymianę „-cie”
+min_chars_dzie = 8             # jw. dla „-dzie”
+min_chars_k = 6                # od ilu znaków rdzenia stosować wymianę „-k”
+
+[bm25]
+k1 = 1.2
+b = 0.75
+
+[fields]        # wagi pól; 0 wyłącza pole
+title = 3.0
+path = 2.0
+tags = 2.0
+summary = 1.0
+body = 1.0
+
+[synonyms]
+file = "synonimy.toml"  # ścieżka względem tego pliku
+weight = 0.6            # synonim waży mniej niż słowo z pytania; 0 wyłącza synonimy
+prefix_factor = 0.5     # dodatkowy mnożnik, gdy synonim pasuje tylko początkiem słowa
+prefix_limit = 12       # najwyżej tyle słów z indeksu na jeden początek
+min_match_chars = 4     # od ilu znaków słowo pytania może być początkiem synonimu
+
+[search]
+top = 5              # domyślna liczba plików w wyniku
+per_file = 3         # najwyżej tyle fragmentów z jednego pliku
+pool = 60            # ile najlepszych fragmentów bierze udział w scalaniu; tyle samo zwraca `bench`
+min_score = 0.0      # wynik musi być większy od tego progu
+snippet_chars = 300  # długość podglądu w trybie tekstowym
+
+[fragments]
+min_chars = 300          # od tylu znaków nowy nagłówek zaczyna nowy fragment
+max_chars = 2400         # twardy limit fragmentu
+whole_file_bytes = 6144  # mniejszy plik jest jednym fragmentem
+
+[exclude]
+# Wzorzec bez „/” pasuje do nazwy pliku lub folderu na każdym poziomie, z „/” do ścieżki od korzenia. „*” to dowolny ciąg w nazwie.
+patterns = [
+  ".git",
+  ".cache",
+  "target",
+  "tests",
+  "scripts",
+  "system/brain-search",
+  "attachments",
+  "/INDEX.md",
+]

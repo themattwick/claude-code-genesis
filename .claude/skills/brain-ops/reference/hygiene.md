@@ -7,8 +7,10 @@ Trigger: `brain hygiene`, before a handoff, or periodically.
 
 1. Run `python .claude/skills/brain-ops/scripts/brain_hygiene.py <project-root>`
    (optional `--days N` to change the staleness threshold).
-2. Present the report as-is.
-3. Offer fixes in the order it suggests: HIGH findings first (broken links,
+2. If `brain-search` is installed, also run `brain-search check --root BRAIN`: it
+   checks that notes and the search configuration can be read, and writes nothing.
+3. Present the report as-is.
+4. Offer fixes in the order it suggests: HIGH findings first (broken links,
    lifecycle inconsistencies), then consolidate stale checkpoints, then reindex.
 
 Do not hand-improvise the checks — the script is their definition, so the same

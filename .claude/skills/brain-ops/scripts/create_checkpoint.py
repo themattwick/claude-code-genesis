@@ -27,6 +27,17 @@ def slugify(title: str) -> str:
 
 
 def find_target_dir() -> Path | None:
+    # PARA layout (brain 1.15.0): checkpoints live in BRAIN/projects/checkpoints/.
+    # The flat v1.0 location BRAIN/checkpoints/ is still used when it exists.
+    para = [
+        Path("BRAIN/projects/checkpoints"),
+        Path("../BRAIN/projects/checkpoints"),
+        Path("../../BRAIN/projects/checkpoints"),
+        Path.cwd() / "BRAIN" / "projects" / "checkpoints",
+    ]
+    for c in para:
+        if c.exists():
+            return c
     candidates = [
         Path("BRAIN/checkpoints"),
         Path("memory/checkpoints"),
@@ -37,7 +48,15 @@ def find_target_dir() -> Path | None:
         Path.cwd() / "BRAIN" / "checkpoints",
         Path.cwd() / "memory" / "checkpoints",
     ]
-    return next((c for c in candidates if c.exists()), None)
+    found = next((c for c in candidates if c.exists()), None)
+    if found is not None:
+        return found
+    for brain in (Path("BRAIN"), Path("../BRAIN"), Path("../../BRAIN"), Path.cwd() / "BRAIN"):
+        if any((brain / b).is_dir() for b in ("projects", "areas", "resources", "archives")):
+            target = brain / "projects" / "checkpoints"
+            target.mkdir(parents=True, exist_ok=True)
+            return target
+    return None
 
 
 def render(title: str, now: datetime, summary: str, left_off: str, steps: list[str]) -> str:

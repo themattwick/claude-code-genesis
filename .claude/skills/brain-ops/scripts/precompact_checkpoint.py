@@ -106,6 +106,10 @@ def find_brain(cwd):
         path = os.path.join(candidate, "BRAIN", "checkpoints")
         if os.path.isdir(path):
             return path
+        # PARA layout (brain 1.15.0): checkpoints live under projects/.
+        para = os.path.join(candidate, "BRAIN", "projects", "checkpoints")
+        if os.path.isdir(para):
+            return para
     return None
 
 

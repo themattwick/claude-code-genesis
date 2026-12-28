@@ -39,3 +39,6 @@ docs/agents/
 tmp/
 temp/
 *.tmp
+
+target/
+.cache/

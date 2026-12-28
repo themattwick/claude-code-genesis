@@ -1,0 +1,36 @@
+# BRAIN folder taxonomy (PARA layout, brain 1.15.0)
+version: 2
+
+# Buckets, by how active a note is. Type folders live inside buckets.
+buckets:
+  - name: projects
+    description: Work with an end date or a finishing condition.
+  - name: areas
+    description: Ongoing responsibilities without an end date.
+  - name: resources
+    description: Reference material kept for possible future use.
+  - name: archives
+    description: Closed or superseded notes, kept for history only.
+  - name: inbox
+    description: New notes that do not have a place yet.
+  - name: system
+    description: Quick reference, taxonomy and search configuration. Not notes.
+
+type_folders:
+  - checkpoints
+  - sessions
+  - handoffs
+  - decisions
+  - learnings
+  - patterns
+  - bugs
+  - glossary
+  - reference
+  - specs
+  - removed
+  - experiments
+
+attachments: attachments/<bundle>/ next to the note they belong to
+
+required_fields: [type, status, date, tags, summary]
+statuses: [active, skeleton, superseded, archived]

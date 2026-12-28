@@ -8,7 +8,7 @@ it makes entries filterable, gives them a lifecycle, and powers `BRAIN/INDEX.md`
 
 ```yaml
 ---
-type: decision          # checkpoint | session | decision | bug | learning | pattern | handoff | glossary | removal
+type: decision          # checkpoint | session | decision | bug | learning | pattern | handoff | glossary | removal | reference | spec | experiment | unicorn | note
 status: active          # active | superseded | archived
 date: 2026-06-12        # ISO date (YYYY-MM-DD)
 tags: [auth, jwt]       # free-form, lowercase
@@ -18,6 +18,7 @@ links: [bugs/2026-06-11-n-plus-1.md]   # optional — related entries
 confidence: tentative   # optional — tentative | confirmed (learnings and patterns)
 scope: project          # optional — project | global
 projects: [shop, api]   # optional — where it was confirmed
+summary: "One sentence saying what the note contains."   # recommended in 1.15.0
 ---
 
 > Write the comment-free form in real entries: `type: decision`, not
@@ -38,6 +39,7 @@ projects: [shop, api]   # optional — where it was confirmed
 | `confidence` | optional | `tentative` or `confirmed`. Meant for learnings and patterns. Missing = not stated (shown as "—"); it is never assumed to be `tentative`. |
 | `scope` | optional | `project` (default) or `global`. |
 | `projects` | optional | Projects in which the entry was confirmed. Used for promotion. |
+| `summary` | recommended (1.15.0) | One sentence about the note. `brain-search` gives it its own field weight. |
 
 ### Promotion to global
 
@@ -60,9 +62,10 @@ deletion, and it happens one of two ways, recorded in `status`:
 An entry that is replaced is retired as `superseded`; one that is merely finished with is
 retired as `archived`.
 
-`status` is how hot/cold separation works **without** moving files into new
-folders — the flat directory structure stays portable, and the index does the
-sorting.
+`status` is how hot/cold separation works, and the index does the sorting.
+In the PARA layout of brain 1.15.0, a retired note (`superseded` or `archived`) is
+also moved to `archives/` with `git mv`, so the active buckets stay small. In the
+flat 1.0 layout the note stays in its folder.
 
 This applies beyond decisions. A `glossary/` entry whose meaning changes follows
 the same pattern: don't edit the old definition in place, write a new entry with

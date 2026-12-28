@@ -16,10 +16,10 @@ tags: []
 **Observed at:** [YYYY-MM-DD HH:MM — facts below were true then, not necessarily now]
 
 ## Read this first (recommended order)
-1. Latest file in `BRAIN/handoffs/` (or equivalent session summary)
-2. `BRAIN/decisions/` — most important architectural choices
-3. `BRAIN/bugs/` — hard cases + concrete proposals
-4. `BRAIN/checkpoints/` — recent progress rhythm
+1. Latest file in `BRAIN/projects/handoffs/` (flat 1.0: `BRAIN/handoffs/`) (or equivalent session summary)
+2. `BRAIN/projects/<project>/decisions/` — most important architectural choices
+3. `BRAIN/projects/<project>/bugs/` — hard cases + concrete proposals
+4. `BRAIN/projects/checkpoints/` — recent progress rhythm
 5. Key code / test files changed
 
 ## Verified (with evidence)

@@ -1,0 +1,13 @@
+[package]
+name = "brain-search"
+version = "1.15.0"
+edition = "2021"
+publish = false
+description = "BRAIN note search: BM25, synonyms and a Polish/English stemmer, no external dependencies"
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

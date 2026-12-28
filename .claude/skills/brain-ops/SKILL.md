@@ -4,6 +4,8 @@ description: >
   Operational engine of Project BRAIN: writing checkpoints, preparing cross-model
   handoffs, consolidating raw notes into durable knowledge, defining domain terms,
   retiring stale entries, and running hygiene checks.
+  Works on the PARA layout of brain 1.15.0 (projects/, areas/, resources/,
+  archives/, inbox/, system/) and still reads the flat 1.0 layout.
   Use when the user says "brain checkpoint", "brain handoff", "brain hygiene",
   "brain consolidate", "brain organize", "brain report", "brain index", "brain
   define" or "brain glossary" — and also at natural capture points: a hard bug
@@ -64,6 +66,27 @@ Anti-nag rules, which matter as much as the triggers:
   category for the rest of the session.
 - Batch related proposals into a single message.
 
+## Layout and search first
+
+In the PARA layout (brain 1.15.0) type folders live inside buckets:
+
+| What | Where (PARA 1.15.0) | Old flat 1.0 location |
+|---|---|---|
+| checkpoints | `BRAIN/projects/checkpoints/` | `BRAIN/checkpoints/` |
+| sessions | `BRAIN/projects/sessions/` | `BRAIN/sessions/` |
+| handoffs | `BRAIN/projects/handoffs/` | `BRAIN/handoffs/` |
+| decisions, bugs | `BRAIN/projects/<project>/decisions/`, `.../bugs/` | `BRAIN/decisions/`, `BRAIN/bugs/` |
+| learnings, patterns, glossary | `BRAIN/areas/learnings/`, `areas/patterns/`, `areas/glossary/` | `BRAIN/learnings/`, ... |
+| reference, specs, experiments | `BRAIN/resources/reference/`, `resources/specs/`, `resources/experiments/` | `BRAIN/reference/`, `BRAIN/specs/` |
+| removed | `BRAIN/archives/removed/` | `BRAIN/removed/` |
+| closed or superseded notes | moved to `BRAIN/archives/` | stay in place, `status` changes |
+
+If `BRAIN/` still has the flat layout, keep writing to the flat folders.
+
+Before consolidating, recalling or answering "what do we know about ...", search
+first: `brain-search query "<topic>" --root BRAIN --top 5`, then open only the
+1-3 best hits. Without `brain-search`, use `BRAIN/INDEX.md` and say the search was limited.
+
 ## Before any operation
 
 `BRAIN/` must exist. If it does not, say so, point to `/brain-init`, and stop —
@@ -106,7 +129,7 @@ Trigger: `brain handoff`, end of session, or switching models.
    unverified**. If you did not run it or read it this session, it is the second kind,
    however sure you feel — the receiving model must not take a plan for a fact. Add
    source, time of observation and open questions.
-4. Save as `BRAIN/handoffs/YYYY-MM-DD-<from>-to-<to>.md` with frontmatter
+4. Save as `BRAIN/projects/handoffs/YYYY-MM-DD-<from>-to-<to>.md` with frontmatter
    (`type: handoff`, `status: active`, `date`, `tags`).
 5. Regenerate the index.
 
@@ -127,9 +150,9 @@ Turns raw checkpoints and sessions into durable entries **and retires the source
 Trigger: `brain define <term>` or `brain glossary`, or a term was coined,
 clarified, or redefined during the session.
 
-1. Check whether `BRAIN/glossary/` already has an **active** entry for this term
+1. Check whether `BRAIN/areas/glossary/` already has an **active** entry for this term
    (search by title, not just filename — terms drift in phrasing).
-2. **New term:** write `BRAIN/glossary/YYYY-MM-DD-<term-slug>.md` from
+2. **New term:** write `BRAIN/areas/glossary/YYYY-MM-DD-<term-slug>.md` from
    `templates/entries/glossary-term.md`.
 3. **Redefining an existing term:** do not edit the old entry in place. Write a
    new one with `supersedes: glossary/<old-file>.md`, and set
@@ -160,7 +183,7 @@ Runs the deterministic health script and reports its findings as-is.
 Trigger: `brain report`.
 
 Summarize the session from its checkpoints — what shipped, key numbers, open
-threads — into `BRAIN/sessions/YYYY-MM-DD-<slug>.md` with `type: session`
+threads — into `BRAIN/projects/sessions/YYYY-MM-DD-<slug>.md` with `type: session`
 frontmatter. Then regenerate the index.
 
 ### index
@@ -173,6 +196,7 @@ python .claude/skills/brain-ops/scripts/build_index.py <project-root>
 
 **Run this after any entry is written, retired, or edited.** Otherwise
 `BRAIN/INDEX.md` goes stale and `brain load` reports the wrong current state.
+If `brain-search` is installed, also refresh its index: `brain-search index --root BRAIN`.
 
 ## Files
 

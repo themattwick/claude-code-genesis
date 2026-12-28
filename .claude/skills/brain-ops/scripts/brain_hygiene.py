@@ -102,7 +102,12 @@ def check_lifecycle(brain_root: Path, entries: list[dict]) -> list[Finding]:
             resolved = resolve_target(brain_root, e, target)
             if resolved is None:
                 continue
-            rel = f"{resolved.parent.name}/{resolved.name}"
+            try:
+                # Full path relative to BRAIN/, so entries nested in PARA buckets
+                # (projects/<project>/decisions/...) match their index key too.
+                rel = resolved.resolve().relative_to(brain_root.resolve()).as_posix()
+            except ValueError:
+                rel = f"{resolved.parent.name}/{resolved.name}"
             other = by_path.get(rel)
             if other and other["status"] == "active":
                 findings.append(Finding(

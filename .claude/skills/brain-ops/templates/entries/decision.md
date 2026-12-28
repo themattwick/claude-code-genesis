@@ -8,7 +8,7 @@ tags: []
 # Decision — [what was chosen, over what]
 
 <!-- Alternatives and Consequences sections follow the ECC ADR convention (affaan-m/ECC, MIT);
-     the structure mirrors examples/sample-project/BRAIN/decisions/. -->
+     the structure mirrors examples/sample-project/BRAIN/projects/taskflow/decisions/. -->
 
 **Date:** YYYY-MM-DD
 **Status:** Accepted

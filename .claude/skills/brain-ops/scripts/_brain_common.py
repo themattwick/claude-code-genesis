@@ -13,7 +13,16 @@ import re
 from pathlib import Path
 
 ENTRY_DIRS = ["handoffs", "checkpoints", "sessions", "decisions", "bugs",
-              "learnings", "patterns", "glossary", "reference", "specs", "removed"]
+              "learnings", "patterns", "glossary", "reference", "specs", "removed",
+              "experiments", "unicorns"]
+
+# PARA layout (brain 1.15.0): type folders live INSIDE buckets, e.g.
+# BRAIN/projects/task-tracker/decisions/ or BRAIN/areas/learnings/.
+# The flat v1.0 layout (BRAIN/decisions/, ...) is still read, so an older
+# knowledge base keeps working without migration.
+PARA_BUCKETS = ["projects", "areas", "resources", "archives", "inbox"]
+# Inside a bucket these hold evidence attached to a note, not notes.
+ATTACHMENT_DIRS = {"attachments"}
 SKIP_FILES = {"INDEX.md", "README.md", "QUICK-REFERENCE.md"}
 
 # A directory holding this file contains MATERIAL, not entries: sample output,
@@ -35,7 +44,10 @@ NOT_ENTRIES_MARKER = ".not-brain-entries"
 DATE_RE = re.compile(r"(\d{4}-\d{2}-\d{2})")
 
 VALID_TYPES = {"checkpoint", "session", "decision", "bug", "learning",
-               "pattern", "handoff", "glossary", "reference", "spec", "removal"}
+               "pattern", "handoff", "glossary", "reference", "spec", "removal",
+               # brain 1.15.0: experiment cards, standout findings, and plain notes
+               # that sit directly in a PARA bucket or project folder.
+               "experiment", "unicorn", "note"}
 # `skeleton` is written by the PreCompact hook and finished by the SessionStart hook;
 # it is a real status, so hygiene must not report it as unknown.
 VALID_STATUSES = {"active", "superseded", "archived", "skeleton"}
@@ -208,6 +220,50 @@ def collect_entries(brain_root: Path) -> list[dict]:
             if path.name in SKIP_FILES or is_material(path, d):
                 continue
             entries.append(read_entry(path, folder, brain_root))
+    entries += collect_para_entries(brain_root)
+    return entries
+
+
+def is_para_layout(brain_root: Path) -> bool:
+    """True when BRAIN/ uses PARA buckets (any of projects/, areas/, ...)."""
+    return any((brain_root / b).is_dir() for b in PARA_BUCKETS)
+
+
+def collect_para_entries(brain_root: Path) -> list[dict]:
+    """Read every note inside the PARA buckets, at any depth.
+
+    The entry type comes from the frontmatter `type`. Without frontmatter it
+    comes from the nearest type folder above the file (decisions/ -> decision,
+    removed/ -> removal); a note sitting straight in a bucket or project folder
+    falls back to that folder's name. `system/` holds the quick reference and
+    taxonomy, not entries, and is not scanned.
+    """
+    entries = []
+    for bucket in PARA_BUCKETS:
+        root = brain_root / bucket
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob("*.md")):
+            if path.name in SKIP_FILES or is_material(path, root):
+                continue
+            rel_parts = path.relative_to(root).parts[:-1]
+            if ATTACHMENT_DIRS.intersection(rel_parts):
+                continue
+            folder = root
+            for i in range(len(rel_parts) - 1, -1, -1):
+                if rel_parts[i] in ENTRY_DIRS:
+                    folder = root.joinpath(*rel_parts[: i + 1])
+                    break
+            else:
+                if rel_parts:
+                    folder = root.joinpath(*rel_parts)
+            entry = read_entry(path, folder.relative_to(brain_root).as_posix(), brain_root)
+            if not entry["has_frontmatter"] or "type" not in entry["meta"]:
+                if folder.name not in ENTRY_DIRS and folder != root:
+                    entry["type"] = "note"
+                elif folder == root:
+                    entry["type"] = "note"
+            entries.append(entry)
     return entries
 
 

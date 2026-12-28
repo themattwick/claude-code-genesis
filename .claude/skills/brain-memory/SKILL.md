@@ -1,35 +1,45 @@
 ---
 name: brain-memory
-description: Persistent learning system — store and recall patterns across sessions
+description: >
+  Persistent learning in the BRAIN PARA layout (brain 1.15.0): save a reusable
+  pattern or learning, and recall what is already known about a topic.
+  Use for "brain remember" and "brain recall".
 metadata:
-  short-description: "Persistent learning across sessions (v1.1)"
+  short-description: "Remember and recall patterns through brain-search"
   category: "workflow"
-  tags: ["brain", "memory", "persistence", "learning", "patterns"]
+  tags: ["brain", "memory", "persistence", "learning", "patterns", "search"]
 ---
 
-# brain-memory — Persistent Learning System
+# brain-memory — Remember and Recall
 
-Store and recall important patterns, decisions, and insights across sessions.
+Keeps reusable patterns, learnings and decisions findable across sessions. Storage
+is plain markdown in the PARA buckets; recall goes through `brain-search`.
 
-## Status
+## brain remember "<pattern>"
 
-🔄 **v1.1 Feature** — Foundation being planned for Genesis v1.0 launch.
-Currently, use `brain-ops` for session-specific tracking.
+1. Search first: `brain-search query "<pattern>" --root BRAIN --top 5`. If an
+   active note already covers the same root cause, add to it (an example line)
+   instead of writing a duplicate.
+2. Otherwise draft a note from `brain-ops/templates/entries/learning-pattern.md`:
+   root cause, a portable rule ("Next time [situation], I will [action]"), and a
+   recognition signal. Show the draft and confirm in one line.
+3. Save it as `BRAIN/areas/patterns/YYYY-MM-DD-<slug>.md` (or
+   `BRAIN/areas/learnings/` for a learning), with frontmatter `type`, `status`,
+   `date`, `tags`, `summary`, and optional `confidence` and `scope`.
+4. Rebuild `BRAIN/INDEX.md` and run `brain-search index --root BRAIN`.
 
-## Planned Usage
+## brain recall "<topic>"
 
-```
-brain remember "Pattern: Always validate user input before processing"
-brain recall "patterns about validation"
-brain patterns list
-```
+1. `brain-search query "<topic>" --root BRAIN --top 5` (add `--type pattern` or
+   `--type learning` to narrow).
+2. Open the 1-3 best hits and answer with their paths.
+3. If `brain-search` is not installed, use `BRAIN/INDEX.md` and a text search in
+   `areas/`, and say that the search was limited.
 
-## Architecture (Planned)
+A pattern confirmed in two or more projects can be promoted with `scope: global`
+(see `docs/FRONTMATTER.md`).
 
-- Storage: BRAIN/patterns/, BRAIN/learnings/, BRAIN/insights/
-- Retrieval: Semantic search across stored patterns
-- Integration: Works with brain-ops checkpoints
+## Related Skills
 
-## Coming in Genesis v1.1
-
-See ROADMAP.md for timeline.
+- `brain` — Router / entry point
+- `brain-ops` — Checkpoints, handoffs, consolidation, hygiene

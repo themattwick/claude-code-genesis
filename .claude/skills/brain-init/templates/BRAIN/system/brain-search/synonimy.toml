@@ -1,0 +1,52 @@
+# Synonimy i frazy pomijane w pytaniach. Hasło jest początkiem słowa („decyzj” pasuje do „decyzja”, „decyzje”).
+# Trafienie jednego hasła z grupy dodaje do pytania pozostałe, z wagą `synonyms.weight` z brain-search.toml.
+
+[grupy]
+push = ["push", "wypych", "wypchn", "wypychan"]
+commit = ["commit", "zatwierdz"]
+backup = ["backup", "kopi zapas", "kopia zapas"]
+blad = ["błąd", "błęd", "bug", "usterk", "awari"]
+wyciek = ["wyciek", "wycie", "leak"]
+hasl = ["hasł", "haseł", "password"]
+wylogow = ["wylogow", "logout", "logged out"]
+decyzj = ["decyzj", "decision", "postanow"]
+usuwa = ["usuwa", "usuni", "usuń", "skasow"]
+migracj = ["migracj", "migrat", "przeniesi"]
+konfigurac = ["konfigurac", "ustawieni"]
+checkpoint = ["checkpoint", "punkt kontroln"]
+roj = ["rój", "swarm", "fan-out", "fan-in", "pomocnik", "pomocnic"]
+polsk = ["polsk", "polish"]
+znak = ["znak", "character"]
+skrypt = ["skrypt", "script", ".ps1"]
+kodowan = ["kodowan", "encoding", "utf-8", "bom"]
+zagniezdz = ["zagnieżdż", "nested", "nesting"]
+pomij = ["pomij", "skip"]
+glebok = ["głębok", "deep"]
+tygodni = ["tygodni", "weekly"]
+zuzyci = ["zużyci", "usage", "zuzycie"]
+nadzorc = ["nadzorc", "supervisor", "superwizor"]
+zatrzymuj = ["zatrzymuj", "stops", "halt"]
+misj = ["misj", "mission"]
+wywol = ["wywoł", "invoc", "invok", "trigger"]
+uzytkownik = ["użytkownik", "user"]
+rekurencj = ["rekurencj", "recursion", "recursive"]
+psuj = ["psuj", "zepsu", "corrupt", "parse error", "broken", "mangled"]
+
+[pomijane]
+frazy = [
+  "następne kroki",
+  "następny krok",
+  "co dalej",
+  "co zrobić dalej",
+  "na czym skończyliśmy",
+  "gdzie skończyliśmy",
+  "gdzie skończyła się",
+  "gdzie skończył się",
+  "co to znaczy",
+  "co znaczy",
+  "co to jest",
+  "czym jest",
+  "jak działa",
+  "jak to zrobić",
+  "co robić dalej",
+]

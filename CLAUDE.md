@@ -4,32 +4,53 @@
 
 Genesis is a focused set of skills for Claude Code centered on intelligent workflows: checkpoints, handoffs, memory, and cross-model collaboration. Built on the **BRAIN** system, battle-tested in daily cross-model work.
 
+Since **brain 1.15.0**, BRAIN uses the **PARA layout** and the **`brain-search`** engine in Rust. Every BRAIN command searches first and opens only the best one to three notes.
+
 ## Project Structure
 
 ```
 genesis/
 ├── .claude/
 │   └── skills/
-│       ├── brain/           ← Main router (entry point for all BRAIN commands)
-│       ├── brain-init/      ← One-time project setup
-│       ├── brain-ops/       ← Daily operations (checkpoints, handoffs, hygiene)
-│       └── brain-memory/    ← Persistent learning (v1.1)
+│       ├── brain/           ← Entry point: search first, then route BRAIN commands
+│       ├── brain-init/      ← One-time setup of the PARA layout (+ templates/BRAIN/)
+│       ├── brain-ops/       ← Daily operations (checkpoints, sessions, handoffs, hygiene)
+│       └── brain-memory/    ← Remember and recall patterns through brain-search
+├── tools/
+│   └── brain-search/        ← Rust search engine (BM25, synonyms, stemmer), Linux + Windows
+├── examples/
+│   └── sample-project/      ← Fictional BRAIN in the PARA layout
 ├── docs/
-│   ├── ROADMAP.md           ← v1.0 → v2.0 timeline
+│   ├── BRAIN.md             ← Architecture and PARA layout
+│   ├── FRONTMATTER.md       ← Entry frontmatter standard
+│   ├── ROADMAP.md           ← Timeline
 │   ├── CONTRIBUTING.md      ← How to create skills
 │   └── SKILL_DIRECTORY.md   ← All skills documented
+├── install-global.ps1       ← Windows: link skills globally, optionally build brain-search
 ├── README.md                ← User-facing intro
 ├── CLAUDE.md                ← This file
 ├── LICENSE                  ← MIT
 └── .gitignore
 ```
 
-## v1.0 Goals
+## Working with BRAIN
 
-- ✅ **brain** — Smart router for all BRAIN commands
-- ✅ **brain-init** — One-time project setup (BRAIN/ directory structure)
-- ✅ **brain-ops** — Daily operations: checkpoints, handoffs, hygiene, consolidation
-- 🔄 **brain-memory** — Persistent learning across sessions (v1.1)
+- Buckets: `projects/` (has an end), `areas/` (ongoing), `resources/` (kept for later),
+  `archives/` (closed), `inbox/` (not sorted yet). `system/` holds the quick reference,
+  taxonomy and search configuration.
+- Search first:
+  ```bash
+  brain-search index --root BRAIN
+  brain-search query "topic" --root BRAIN --top 5
+  ```
+- The scripts in `brain-ops/scripts/` read both the PARA layout and the flat 1.0 layout.
+
+## Tests
+
+```bash
+for t in .claude/skills/brain-ops/scripts/test_*.py; do python3 "$t"; done
+cargo test --locked --manifest-path tools/brain-search/Cargo.toml
+```
 
 ## How Skills Work
 
@@ -74,11 +95,7 @@ metadata:
 
 ## Timeline
 
-See [docs/ROADMAP.md](docs/ROADMAP.md). Short version:
-
-- **Now** — BRAIN system: router, init, ops (+ memory stub)
-- **Next** — full brain-memory recall, smoother install, more examples
-- **Exploring** — research/TDD patterns, semantic search, multi-agent workflows
+See [docs/ROADMAP.md](docs/ROADMAP.md).
 
 ## Team
 
