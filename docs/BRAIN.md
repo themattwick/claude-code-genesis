@@ -28,7 +28,6 @@ BRAIN/
 │   └── glossary/             # domain terms, one file per term
 ├── resources/                # material kept for possible later use
 │   ├── reference/            # external facts to look up
-│   ├── specs/                # specs, worksheets, drafts
 │   └── experiments/          # ideas to test: idea, hypothesis, test, result signal
 ├── archives/                 # closed or superseded notes, kept for history
 │   └── removed/              # deliberately removed things: why, replacement, return condition
@@ -110,7 +109,7 @@ state, `BRAIN/INDEX.md` is a single generated file with:
 Regenerate it any time:
 
 ```bash
-python .claude/skills/brain-ops/scripts/build_index.py /path/to/project
+python3 .claude/skills/brain-ops/scripts/build_index.py /path/to/project
 ```
 
 It has zero external dependencies and degrades gracefully: entries without
@@ -125,7 +124,7 @@ for a generated index over a worked fictional example in the PARA layout.
 same knowledge base always produces the same findings:
 
 ```bash
-python .claude/skills/brain-ops/scripts/brain_hygiene.py /path/to/project [--days N] [--strict]
+python3 .claude/skills/brain-ops/scripts/brain_hygiene.py /path/to/project [--days N] [--strict]
 ```
 
 It checks lifecycle consistency (`supersedes`/`superseded_by` vs `status`), broken

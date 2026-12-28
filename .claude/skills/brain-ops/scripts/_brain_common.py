@@ -12,6 +12,8 @@ Zero external dependencies, so the scripts stay portable.
 import re
 from pathlib import Path
 
+# "specs" is listed only so OLD flat 1.0 bases (BRAIN/specs/) are still read;
+# nothing creates a specs/ folder any more.
 ENTRY_DIRS = ["handoffs", "checkpoints", "sessions", "decisions", "bugs",
               "learnings", "patterns", "glossary", "reference", "specs", "removed",
               "experiments", "unicorns"]
@@ -63,7 +65,7 @@ PROMOTE_MIN_PROJECTS = 2
 LINK_FIELDS = ("links", "supersedes", "superseded_by")
 
 # Section order in the generated index. Reference material (decisions,
-# glossary, specs, reference) surfaces before working history. Any type not
+# glossary, spec notes, reference) surfaces before working history. Any type not
 # listed here still gets its own section — appended alphabetically —
 # instead of silently vanishing from the index.
 PREFERRED_TYPE_ORDER = ["decision", "glossary", "spec", "learning", "pattern",

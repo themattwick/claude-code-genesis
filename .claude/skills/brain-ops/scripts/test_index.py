@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """Does the index actually contain every entry? Checks the EFFECT, not the run.
 
-    python test_index.py
+    python3 test_index.py
 
 WARNING: WHY "IT RAN" PROVES NOTHING. build_index.py prints a count and exits 0
 whether or not the count is right. It printed "64 entries indexed" on a base
@@ -51,14 +51,14 @@ def main():
         brain = tmp / "BRAIN"
         (brain / "checkpoints").mkdir(parents=True)
 
-        write(brain / "specs" / "2026-09-01-luzny.md", "Luźny spec")
-        write(brain / "specs" / "mapa" / "map.md", "Mapa")
-        write(brain / "specs" / "mapa" / "issues" / "01-pierwszy.md", "Pierwszy ticket")
-        write(brain / "specs" / "mapa" / "issues" / "02-drugi.md", "Drugi ticket")
-        write(brain / "specs" / "wersja.1.2" / "notatka.md", "Notatka z kropka")
+        write(brain / "reference" / "2026-09-01-luzny.md", "Luźny spec")
+        write(brain / "reference" / "mapa" / "map.md", "Mapa")
+        write(brain / "reference" / "mapa" / "issues" / "01-pierwszy.md", "Pierwszy ticket")
+        write(brain / "reference" / "mapa" / "issues" / "02-drugi.md", "Drugi ticket")
+        write(brain / "reference" / "wersja.1.2" / "notatka.md", "Notatka z kropka")
         write(brain / "decisions" / "2026-09-02-decyzja.md", "Decyzja")
         # Must be skipped wherever it sits.
-        write(brain / "specs" / "mapa" / "README.md", "Nie indeksowac")
+        write(brain / "reference" / "mapa" / "README.md", "Nie indeksowac")
 
         entries = collect_entries(brain)
         na_dysku = [p for p in brain.rglob("*.md")
@@ -69,13 +69,13 @@ def main():
                      "na dysku %d, w indeksie %d" % (len(na_dysku), len(entries)))
 
         sciezki = {e["path"] for e in entries}
-        ok &= result("specs/mapa/issues/01-pierwszy.md" in sciezki,
+        ok &= result("reference/mapa/issues/01-pierwszy.md" in sciezki,
                      "A. ticket dwa poziomy w glab jest widoczny",
                      "sciezek: %d" % len(sciezki))
-        ok &= result("specs/mapa/README.md" not in sciezki,
+        ok &= result("reference/mapa/README.md" not in sciezki,
                      "E. README pominiety takze w podkatalogu", "")
 
-        luzny = [e for e in entries if e["path"] == "specs/2026-09-01-luzny.md"]
+        luzny = [e for e in entries if e["path"] == "reference/2026-09-01-luzny.md"]
         ok &= result(luzny and luzny[0]["group"] == "",
                      "C. wpis pierwszego poziomu: path bez zmian, group pusta",
                      luzny[0]["path"] if luzny else "brak wpisu")
@@ -88,7 +88,7 @@ def main():
         # F. a directory marked as material is skipped, including everything
         # below it. Without the marker these files ARE indexed - so the case
         # proves the marker does the work, not the folder layout.
-        material = brain / "specs" / "mapa" / "prototyp"
+        material = brain / "reference" / "mapa" / "prototyp"
         write(material / "probka.md", "Probka bundla", extra="")
         write(material / "glebiej" / "jeszcze-probka.md", "Glebiej")
         przed = len(collect_entries(brain))

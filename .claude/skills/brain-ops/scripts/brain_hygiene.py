@@ -26,7 +26,7 @@ Checks performed:
 Zero external dependencies.
 
 Usage:
-    python brain_hygiene.py [path-to-project-root] [--days N] [--strict]
+    python3 brain_hygiene.py [path-to-project-root] [--days N] [--strict]
 
 Exit code is 0 unless --strict is passed, in which case any finding exits 1.
 """

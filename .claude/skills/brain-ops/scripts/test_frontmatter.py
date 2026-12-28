@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Do `confidence` / `scope` / `projects` behave, and do old entries survive them?
 
-    python test_frontmatter.py        # exit 1 if anything fails
+    python3 test_frontmatter.py        # exit 1 if anything fails
 
 Checks the EFFECT (what the index shows, what hygiene reports), not that the
 scripts ran. Cases:

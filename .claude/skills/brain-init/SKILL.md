@@ -16,6 +16,8 @@ metadata:
 
 # brain-init — BRAIN Bootstrap in the PARA Layout
 
+> Commands use `python3` (Linux/macOS). On Windows use `python` instead.
+
 Performs the **one-time setup** of BRAIN for a new project.
 
 ## Usage
@@ -48,7 +50,6 @@ BRAIN/
 │   └── glossary/                # domain terms, one file per term
 ├── resources/                   # kept for later use
 │   ├── reference/               # external facts to look up
-│   ├── specs/                   # specs, worksheets, drafts
 │   └── experiments/             # ideas to test: idea, hypothesis, test, result signal
 ├── archives/                    # closed or superseded notes, kept for history
 ├── inbox/                       # new notes that do not have a place yet

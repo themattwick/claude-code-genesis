@@ -1,4 +1,4 @@
-//! Wiersz poleceń brain-search. Kody wyjścia: 0 poprawnie, 1 błąd danych lub konfiguracji, 2 złe użycie.
+//! brain-search command line. Exit codes: 0 success, 1 data or configuration error, 2 bad usage.
 use brain_search::config::Config;
 use brain_search::error::{in_file, read_utf8, Error, Result};
 use brain_search::index::Index;
@@ -14,25 +14,25 @@ use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 use std::time::Instant;
 
-const USAGE: &str = "Użycie:
-  brain-search index --root DIR [--index-dir DIR] [--config PLIK]
-  brain-search query \"tekst\" --root DIR [--index-dir DIR] [--config PLIK] [--top N] [--type T] [--status S] [--tag T] [--json]
-  brain-search check --root DIR [--config PLIK]
-  brain-search bench --fragments JSONL --queries JSONL --out JSONL [--repeat N] [--config PLIK]
+const USAGE: &str = "Usage:
+  brain-search index --root DIR [--index-dir DIR] [--config FILE]
+  brain-search query \"text\" --root DIR [--index-dir DIR] [--config FILE] [--top N] [--type T] [--status S] [--tag T] [--json]
+  brain-search check --root DIR [--config FILE]
+  brain-search bench --fragments JSONL --queries JSONL --out JSONL [--repeat N] [--config FILE]
 
-Domyślnie: --index-dir DIR/.cache/brain-search, --config DIR/system/brain-search/brain-search.toml
-Przed tekstem zaczynającym się od „-” wstaw `--`.";
+Defaults: --index-dir DIR/.cache/brain-search, --config DIR/system/brain-search/brain-search.toml
+Put `--` before query text that starts with `-`.";
 
 const CONFIG_IN_ROOT: &str = "system/brain-search/brain-search.toml";
 const INDEX_IN_ROOT: &str = ".cache/brain-search";
 
 fn main() -> ExitCode {
     let args: std::result::Result<Vec<String>, _> = std::env::args_os().skip(1).map(|a| a.into_string()).collect();
-    let outcome = args.map_err(|_| Error::Usage("argument nie jest w UTF-8".into())).and_then(|a| run(&a));
+    let outcome = args.map_err(|_| Error::Usage("argument is not valid UTF-8".into())).and_then(|a| run(&a));
     let error = match outcome {
         Ok(text) => match std::io::stdout().write_all(text.as_bytes()) {
-            // Odbiorca (np. `head`) może zamknąć potok wcześniej; to nie jest błąd.
-            Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => Error::Data(format!("nie można wypisać wyniku ({e})")),
+            // The reader (e.g. `head`) may close the pipe early; that is not an error.
+            Err(e) if e.kind() != std::io::ErrorKind::BrokenPipe => Error::Data(format!("cannot write output ({e})")),
             _ => return ExitCode::SUCCESS,
         },
         Err(e) => e,
@@ -45,7 +45,7 @@ fn main() -> ExitCode {
 }
 
 fn run(args: &[String]) -> Result<String> {
-    let Some((command, rest)) = args.split_first() else { return Err(Error::Usage("brak polecenia".into())) };
+    let Some((command, rest)) = args.split_first() else { return Err(Error::Usage("missing command".into())) };
     match command.as_str() {
         "index" => index_command(&Args::parse(rest, &["--root", "--index-dir", "--config"], &[], 0)?),
         "query" => query_command(&Args::parse(
@@ -57,7 +57,7 @@ fn run(args: &[String]) -> Result<String> {
         "check" => check_command(&Args::parse(rest, &["--root", "--config"], &[], 0)?),
         "bench" => bench_command(&Args::parse(rest, &["--fragments", "--queries", "--out", "--repeat", "--config"], &[], 0)?),
         "--help" | "-h" | "help" => Ok(format!("{USAGE}\n")),
-        other => Err(Error::Usage(format!("nieznane polecenie `{other}`"))),
+        other => Err(Error::Usage(format!("unknown command `{other}`"))),
     }
 }
 
@@ -84,27 +84,27 @@ impl Args {
                 let value = it
                     .next()
                     .filter(|v| !v.is_empty() && !v.starts_with("--"))
-                    .ok_or_else(|| Error::Usage(format!("brak wartości dla {arg}")))?;
+                    .ok_or_else(|| Error::Usage(format!("missing value for {arg}")))?;
                 if out.options.insert(arg.clone(), value.clone()).is_some() {
-                    return Err(Error::Usage(format!("powtórzona opcja {arg}")));
+                    return Err(Error::Usage(format!("duplicate option {arg}")));
                 }
             } else {
-                return Err(Error::Usage(format!("nieznana opcja {arg}")));
+                return Err(Error::Usage(format!("unknown option {arg}")));
             }
         }
         if out.positional.len() != positional {
-            return Err(Error::Usage(format!("liczba argumentów: {}, oczekiwano: {positional}", out.positional.len())));
+            return Err(Error::Usage(format!("argument count: {}, expected: {positional}", out.positional.len())));
         }
         Ok(out)
     }
 
     fn required(&self, name: &str) -> Result<PathBuf> {
-        self.options.get(name).map(PathBuf::from).ok_or_else(|| Error::Usage(format!("brak opcji {name}")))
+        self.options.get(name).map(PathBuf::from).ok_or_else(|| Error::Usage(format!("missing option {name}")))
     }
 
     fn count(&self, name: &str, default: usize) -> Result<usize> {
         let Some(raw) = self.options.get(name) else { return Ok(default) };
-        raw.parse().ok().filter(|&n| n > 0).ok_or_else(|| Error::Usage(format!("{name}: oczekiwano liczby całkowitej od 1")))
+        raw.parse().ok().filter(|&n| n > 0).ok_or_else(|| Error::Usage(format!("{name}: expected an integer of 1 or more")))
     }
 
     fn index_dir(&self, root: &Path) -> PathBuf {
@@ -121,7 +121,7 @@ impl Args {
 
 fn load_notes(root: &Path, config: &Config) -> Result<Vec<Note>> {
     let corpus = notes::load(root, &config.exclude, &config.fragments)?;
-    corpus.warnings.iter().for_each(|w| eprintln!("brain-search: uwaga: {w}"));
+    corpus.warnings.iter().for_each(|w| eprintln!("brain-search: warning: {w}"));
     Ok(corpus.notes)
 }
 
@@ -132,7 +132,7 @@ fn index_command(args: &Args) -> Result<String> {
     let index = Index::build(load_notes(&root, &config)?, &config);
     let bytes = store::save(&index, &args.index_dir(&root))?;
     Ok(format!(
-        "Zaindeksowano: {} notatek, {} fragmentów, {} terminów, {} kB, {:.0} ms\n",
+        "Indexed: {} notes, {} fragments, {} terms, {} kB, {:.0} ms\n",
         index.files.len(),
         index.fragments.len(),
         index.terms.len(),
@@ -146,14 +146,14 @@ fn check_command(args: &Args) -> Result<String> {
     let (config, _) = args.config(&root)?;
     let notes = load_notes(&root, &config)?;
     let fragments: usize = notes.iter().map(|n| n.fragments.len()).sum();
-    Ok(format!("Sprawdzono: {} notatek, {fragments} fragmentów, konfiguracja i synonimy poprawne\n", notes.len()))
+    Ok(format!("Checked: {} notes, {fragments} fragments, configuration and synonyms are valid\n", notes.len()))
 }
 
 fn query_command(args: &Args) -> Result<String> {
     let root = args.required("--root")?;
     let query = &args.positional[0];
     if query.trim().is_empty() {
-        return Err(Error::Usage("puste pytanie".into()));
+        return Err(Error::Usage("empty query".into()));
     }
     let option = |name: &str| args.options.get(name).cloned();
     let filters = Filters { kind: option("--type"), status: option("--status"), tag: option("--tag") };
@@ -186,32 +186,32 @@ fn hits_json(hits: &[Hit]) -> String {
 
 fn hits_text(hits: &[Hit], snippet_chars: usize) -> String {
     if hits.is_empty() {
-        return "Brak wyników.\n".into();
+        return "No results.\n".into();
     }
     let mut out = String::new();
     for (i, h) in hits.iter().enumerate() {
         let flat = h.text.split_whitespace().collect::<Vec<_>>().join(" ");
         let snippet: String = flat.chars().take(snippet_chars).collect();
         let more = if snippet.len() < flat.len() { "…" } else { "" };
-        // Zapis do String nie może się nie udać.
+        // Writing to a String cannot fail.
         let _ = writeln!(out, "{}. {} ({:.3})\n   {}\n   {snippet}{more}\n", i + 1, h.path, h.score, h.title);
     }
     out
 }
 
-/// Czyta obiekty JSONL i przekazuje je do `convert`; błąd podaje plik i numer linii.
+/// Reads JSONL objects and passes them to `convert`; an error names the file and line number.
 fn read_jsonl<T>(path: &Path, convert: impl Fn(&BTreeMap<String, Json>) -> std::result::Result<T, String>) -> Result<Vec<T>> {
     let mut out = Vec::new();
     for (number, line) in read_utf8(path)?.lines().enumerate().filter(|(_, l)| !l.trim().is_empty()) {
         let item = match json::parse(line) {
             Ok(Json::Object(fields)) => convert(&fields),
-            Ok(_) => Err("oczekiwano obiektu".into()),
+            Ok(_) => Err("expected an object".into()),
             Err(e) => Err(e),
         };
-        out.push(item.map_err(|e| in_file(path, format!("linia {}: {e}", number + 1)))?);
+        out.push(item.map_err(|e| in_file(path, format!("line {}: {e}", number + 1)))?);
     }
     if out.is_empty() {
-        return Err(in_file(path, "brak danych"));
+        return Err(in_file(path, "no data"));
     }
     Ok(out)
 }
@@ -219,20 +219,20 @@ fn read_jsonl<T>(path: &Path, convert: impl Fn(&BTreeMap<String, Json>) -> std::
 fn text_field(fields: &BTreeMap<String, Json>, name: &str) -> std::result::Result<String, String> {
     match fields.get(name) {
         Some(Json::Str(s)) => Ok(s.clone()),
-        _ => Err(format!("brak pola tekstowego `{name}`")),
+        _ => Err(format!("missing text field `{name}`")),
     }
 }
 
-/// Identyfikator w zapisie JSON: liczba zostaje liczbą, napis napisem.
+/// An identifier as written in JSON: a number stays a number, a string stays a string.
 fn id_field(fields: &BTreeMap<String, Json>) -> std::result::Result<String, String> {
     match fields.get("id") {
         Some(Json::Number(n)) => Ok(n.clone()),
         Some(Json::Str(s)) => Ok(json::quote(s)),
-        _ => Err("brak pola `id`".into()),
+        _ => Err("missing field `id`".into()),
     }
 }
 
-/// Pomiar na gotowych fragmentach: czas to najlepszy z `--repeat` przebiegów po rozgrzewce.
+/// Benchmark on ready-made fragments: the time is the best of `--repeat` runs after a warm-up.
 fn bench_command(args: &Args) -> Result<String> {
     let (fragments, queries, out) = (args.required("--fragments")?, args.required("--queries")?, args.required("--out")?);
     let repeat = args.count("--repeat", 1)?;
@@ -267,11 +267,11 @@ fn bench_command(args: &Args) -> Result<String> {
         let _ = writeln!(lines, "{{\"id\":{id},\"hits\":[{}],\"ms\":{best:.4}}}", listed.join(","));
         times.push(best);
     }
-    std::fs::write(&out, lines).map_err(|e| in_file(&out, format!("nie można zapisać ({e})")))?;
+    std::fs::write(&out, lines).map_err(|e| in_file(&out, format!("cannot write ({e})")))?;
     times.sort_by(f64::total_cmp);
     let percentile = |p: usize| times[(times.len() * p).div_ceil(100).saturating_sub(1)];
     Ok(format!(
-        "Pytań: {}, fragmentów: {}, budowa indeksu: {build_ms:.0} ms, p50: {:.3} ms, p95: {:.3} ms\n",
+        "Queries: {}, fragments: {}, index build: {build_ms:.0} ms, p50: {:.3} ms, p95: {:.3} ms\n",
         queries.len(),
         ids.len(),
         percentile(50),

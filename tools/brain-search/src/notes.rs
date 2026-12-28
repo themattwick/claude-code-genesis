@@ -27,7 +27,7 @@ pub struct Corpus {
 /// Wczytuje wszystkie notatki. Zepsute pliki są zgłaszane razem, w jednym błędzie.
 pub fn load(root: &Path, exclude: &[String], fragments: &Fragments) -> Result<Corpus> {
     if !root.is_dir() {
-        return Err(in_file(root, "to nie jest katalog"));
+        return Err(in_file(root, "not a directory"));
     }
     let mut paths = Vec::new();
     let mut corpus = Corpus { notes: Vec::new(), warnings: Vec::new() };
@@ -37,7 +37,7 @@ pub fn load(root: &Path, exclude: &[String], fragments: &Fragments) -> Result<Co
         let parsed = read_utf8(&path).and_then(|text| parse(&relative, &text, fragments).map_err(|e| in_file(&path, e)));
         match parsed {
             Err(e) => problems.push(e.to_string()),
-            Ok(note) if note.fragments.is_empty() => corpus.warnings.push(format!("{relative}: pusta notatka, pominięta")),
+            Ok(note) if note.fragments.is_empty() => corpus.warnings.push(format!("{relative}: empty note, skipped")),
             Ok(note) => corpus.notes.push(note),
         }
     }
@@ -45,25 +45,25 @@ pub fn load(root: &Path, exclude: &[String], fragments: &Fragments) -> Result<Co
         return Err(Error::Data(problems.join("\n")));
     }
     if corpus.notes.is_empty() {
-        return Err(in_file(root, "nie ma tu żadnych notatek .md"));
+        return Err(in_file(root, "no .md notes found here"));
     }
     Ok(corpus)
 }
 
 fn walk(dir: &Path, prefix: &str, exclude: &[String], out: &mut Vec<(String, PathBuf)>, warnings: &mut Vec<String>) -> Result<()> {
-    let failed = |e: std::io::Error| in_file(dir, format!("nie można odczytać katalogu ({e})"));
+    let failed = |e: std::io::Error| in_file(dir, format!("cannot read directory ({e})"));
     let mut entries = std::fs::read_dir(dir).map_err(failed)?.collect::<std::io::Result<Vec<_>>>().map_err(failed)?;
     entries.sort_by_key(|e| e.file_name());
     for entry in entries {
         let path = entry.path();
-        let name = entry.file_name().into_string().map_err(|_| in_file(&path, "nazwa nie jest w UTF-8"))?;
+        let name = entry.file_name().into_string().map_err(|_| in_file(&path, "name is not valid UTF-8"))?;
         let relative = if prefix.is_empty() { name.clone() } else { format!("{prefix}/{name}") };
         if is_excluded(&relative, &name, exclude) {
             continue;
         }
         let kind = entry.file_type().map_err(failed)?;
         if kind.is_symlink() {
-            warnings.push(format!("{relative}: dowiązanie, pominięte"));
+            warnings.push(format!("{relative}: link, skipped"));
         } else if kind.is_dir() {
             walk(&path, &relative, exclude, out, warnings)?;
         } else if name.ends_with(".md") {
@@ -157,9 +157,9 @@ fn split_frontmatter(text: &str) -> std::result::Result<(Vec<Field>, &str), Stri
             field.nested.push(line.to_string());
             continue;
         }
-        return Err(format!("niezamknięty albo zepsuty frontmatter (linia {} nie jest polem)", index + 2));
+        return Err(format!("unclosed or malformed frontmatter (line {} is not a field)", index + 2));
     }
-    Err("niezamknięty frontmatter (brak końcowego `---`)".into())
+    Err("unclosed frontmatter (missing closing `---`)".into())
 }
 
 fn split_key(line: &str) -> Option<(&str, &str)> {
@@ -207,7 +207,7 @@ impl Field {
     fn list(&self) -> std::result::Result<Vec<String>, String> {
         let joined = self.joined();
         let items: Vec<String> = if self.value.starts_with('[') && !self.value.starts_with("[[") {
-            flow_items(&joined).ok_or_else(|| format!("frontmatter: niezamknięta lista w polu `{}`", self.key))?
+            flow_items(&joined).ok_or_else(|| format!("frontmatter: unclosed list in field `{}`", self.key))?
         } else if self.nested.iter().any(|l| l.starts_with('-')) {
             self.nested.iter().filter_map(|l| l.strip_prefix('-')).map(unquote).collect()
         } else {

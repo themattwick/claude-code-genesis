@@ -93,7 +93,7 @@ fn bad_input_gives_code_1_names_the_file_and_keeps_the_old_index() {
             assert!(err.contains(file), "{command} {file}: {err}");
         }
         assert_eq!(std::fs::read(s.index()).unwrap(), before, "{file}");
-        assert_eq!(std::fs::read_dir(s.index().parent().unwrap()).unwrap().count(), 1, "został plik tymczasowy");
+        assert_eq!(std::fs::read_dir(s.index().parent().unwrap()).unwrap().count(), 1, "a temporary file was left behind");
     }
 }
 
@@ -166,16 +166,16 @@ fn bench_writes_prototype_format() {
     s.write("zly.jsonl", "{\"id\": 7, \"path\": \"a.md\"");
     let (code, _, err) = bench("zly.jsonl");
     assert_eq!(code, 1);
-    assert!(err.contains("zly.jsonl: linia 1"), "{err}");
+    assert!(err.contains("zly.jsonl: line 1"), "{err}");
 }
 
 #[test]
 fn unknown_key_or_section_gives_code_1() {
     let good = include_str!("../brain-search.toml");
     let cases = [
-        (good.replace("[search]\n", "[search]\nnieznany = 1\n"), "nieznany klucz `search.nieznany`"),
-        (format!("{good}\n[foo]\nx = 1\n"), "nieznan"),
-        (format!("{good}\n[foo]\n"), "nieznana sekcja [foo]"),
+        (good.replace("[search]\n", "[search]\nnieznany = 1\n"), "unknown key `search.nieznany`"),
+        (format!("{good}\n[foo]\nx = 1\n"), "unknown"),
+        (format!("{good}\n[foo]\n"), "unknown section [foo]"),
     ];
     for (toml, message) in cases {
         assert_ne!(toml, good);

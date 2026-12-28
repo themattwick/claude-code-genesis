@@ -83,7 +83,7 @@ impl Config {
                 language: match r.string("", "language")?.as_str() {
                     "pl" => Language::Polish,
                     "en" => Language::English,
-                    other => return Err(format!("language: nieobsługiwany język `{other}` (dozwolone: pl, en)")),
+                    other => return Err(format!("language: unsupported language `{other}` (allowed: pl, en)")),
                 },
                 stemmer_passes: r.count("", "stemmer_passes", 0)?,
                 min_stem_chars: r.count("stemmer", "min_stem_chars", 1)?,
@@ -125,13 +125,13 @@ impl Config {
         };
         r.finish(&sections)?;
         if config.search.b > 1.0 {
-            return Err("bm25.b: wartość musi być w zakresie od 0 do 1".into());
+            return Err("bm25.b: value must be between 0 and 1".into());
         }
         if config.fragments.min_chars > config.fragments.max_chars {
-            return Err("fragments: min_chars jest większe niż max_chars".into());
+            return Err("fragments: min_chars is greater than max_chars".into());
         }
         if config.exclude.iter().any(|p| p.trim_matches('/').is_empty()) {
-            return Err("exclude.patterns: pusty wzorzec".into());
+            return Err("exclude.patterns: empty pattern".into());
         }
         Ok(config)
     }
@@ -155,27 +155,27 @@ impl Reader {
     fn take(&mut self, section: &str, key: &str) -> std::result::Result<Value, String> {
         self.table
             .remove(&(section.to_string(), key.to_string()))
-            .ok_or_else(|| format!("brak klucza `{}`", label(section, key)))
+            .ok_or_else(|| format!("missing key `{}`", label(section, key)))
     }
 
     fn string(&mut self, section: &str, key: &str) -> std::result::Result<String, String> {
         match self.take(section, key)? {
             Value::Str(s) if !s.trim().is_empty() => Ok(s),
-            _ => Err(format!("{}: oczekiwano niepustego napisu", label(section, key))),
+            _ => Err(format!("{}: expected a non-empty string", label(section, key))),
         }
     }
 
     fn boolean(&mut self, section: &str, key: &str) -> std::result::Result<bool, String> {
         match self.take(section, key)? {
             Value::Bool(b) => Ok(b),
-            _ => Err(format!("{}: oczekiwano true albo false", label(section, key))),
+            _ => Err(format!("{}: expected true or false", label(section, key))),
         }
     }
 
     fn list(&mut self, section: &str, key: &str) -> std::result::Result<Vec<String>, String> {
         match self.take(section, key)? {
             Value::List(items) => Ok(items),
-            _ => Err(format!("{}: oczekiwano tablicy napisów", label(section, key))),
+            _ => Err(format!("{}: expected an array of strings", label(section, key))),
         }
     }
 
@@ -184,7 +184,7 @@ impl Reader {
             Value::Int(n) => usize::try_from(n).ok().filter(|&n| n >= min),
             _ => None,
         }
-        .ok_or_else(|| format!("{}: oczekiwano liczby całkowitej od {min}", label(section, key)))
+        .ok_or_else(|| format!("{}: expected an integer of {min} or more", label(section, key)))
     }
 
     fn number(&mut self, section: &str, key: &str) -> std::result::Result<f32, String> {
@@ -194,16 +194,16 @@ impl Reader {
             _ => None,
         }
         .filter(|x| x.is_finite() && *x >= 0.0)
-        .ok_or_else(|| format!("{}: oczekiwano liczby nieujemnej", label(section, key)))
+        .ok_or_else(|| format!("{}: expected a non-negative number", label(section, key)))
     }
 
     fn finish(&self, sections: &[String]) -> std::result::Result<(), String> {
         const KNOWN: [&str; 7] = ["stemmer", "bm25", "fields", "synonyms", "search", "fragments", "exclude"];
         if let Some((section, key)) = self.table.keys().next() {
-            return Err(format!("nieznany klucz `{}`", label(section, key)));
+            return Err(format!("unknown key `{}`", label(section, key)));
         }
         match sections.iter().find(|s| !KNOWN.contains(&s.as_str())) {
-            Some(unknown) => Err(format!("nieznana sekcja [{unknown}]")),
+            Some(unknown) => Err(format!("unknown section [{unknown}]")),
             None => Ok(()),
         }
     }
@@ -233,14 +233,14 @@ mod tests {
 
     #[test]
     fn bad_configuration_is_an_error() {
-        assert!(error_after("k1 = 1.2", "k1 = 1.2\nk2 = 1").contains("nieznany klucz `bm25.k2`"));
-        assert!(error_after("k1 = 1.2", "").contains("brak klucza `bm25.k1`"));
+        assert!(error_after("k1 = 1.2", "k1 = 1.2\nk2 = 1").contains("unknown key `bm25.k2`"));
+        assert!(error_after("k1 = 1.2", "").contains("missing key `bm25.k1`"));
         assert!(error_after("k1 = 1.2", "k1 = \"1.2\"").contains("bm25.k1"));
         assert!(error_after("k1 = 1.2", "k1 = -1").contains("bm25.k1"));
         assert!(error_after("b = 0.75", "b = 1.5").contains("bm25.b"));
         assert!(error_after("\"pl\"", "\"de\"").contains("language"));
         assert!(error_after("min_chars = 300", "min_chars = 9000").contains("min_chars"));
-        assert!(error_after("[exclude]", "[inne]\n[exclude]").contains("nieznana sekcja"));
+        assert!(error_after("[exclude]", "[inne]\n[exclude]").contains("unknown section"));
     }
 
     #[test]

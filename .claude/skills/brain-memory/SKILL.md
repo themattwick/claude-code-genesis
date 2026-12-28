@@ -12,6 +12,8 @@ metadata:
 
 # brain-memory — Remember and Recall
 
+> Commands use `python3` (Linux/macOS). On Windows use `python` instead.
+
 Keeps reusable patterns, learnings and decisions findable across sessions. Storage
 is plain markdown in the PARA buckets; recall goes through `brain-search`.
 

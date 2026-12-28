@@ -12,7 +12,7 @@ Pick the bucket first (how active the note is), then the type folder inside it.
 |---|---|
 | `projects/` | Work with an end: one folder per project, plus `checkpoints/` and `handoffs/` |
 | `areas/` | Ongoing responsibilities: learnings, patterns, glossary |
-| `resources/` | Material for later: reference notes, specs, experiment cards |
+| `resources/` | Material for later: reference notes (including specs), experiment cards |
 | `archives/` | Closed or superseded notes, kept for history |
 | `inbox/` | New notes that have not been sorted yet |
 | `system/` | This README, `QUICK-REFERENCE.md`, `taxonomy.yaml`, `brain-search/` config |

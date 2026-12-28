@@ -39,7 +39,7 @@ pub fn parse(text: &str) -> Res<(Table, Vec<String>)> {
             p.expect(']')?;
             p.end_of_line()?;
             if sections.contains(&section) {
-                return Err(p.error(&format!("powtórzona sekcja [{section}]")));
+                return Err(p.error(&format!("duplicate section [{section}]")));
             }
             sections.push(section.clone());
             continue;
@@ -50,7 +50,7 @@ pub fn parse(text: &str) -> Res<(Table, Vec<String>)> {
         p.skip_spaces();
         let value = p.value()?;
         if table.insert((section.clone(), key.clone()), value).is_some() {
-            return Err(p.error(&format!("powtórzony klucz `{key}`")));
+            return Err(p.error(&format!("duplicate key `{key}`")));
         }
         p.end_of_line()?;
     }
@@ -71,7 +71,7 @@ impl Parser {
     }
 
     fn error(&self, message: &str) -> String {
-        format!("linia {}: {}", self.line, message)
+        format!("line {}: {}", self.line, message)
     }
 
     fn expect(&mut self, wanted: char) -> Res<()> {
@@ -79,7 +79,7 @@ impl Parser {
             self.next();
             return Ok(());
         }
-        Err(self.error(&format!("oczekiwano `{wanted}`")))
+        Err(self.error(&format!("expected `{wanted}`")))
     }
 
     fn skip_spaces(&mut self) {
@@ -117,7 +117,7 @@ impl Parser {
                 self.next();
                 Ok(())
             }
-            Some(_) => Err(self.error("nieoczekiwany tekst na końcu linii")),
+            Some(_) => Err(self.error("unexpected text at end of line")),
         }
     }
 
@@ -133,7 +133,7 @@ impl Parser {
     fn key(&mut self) -> Res<String> {
         let key = self.take_while(|c| c.is_ascii_alphanumeric() || c == '_' || c == '-');
         if key.is_empty() {
-            return Err(self.error("oczekiwano nazwy klucza lub sekcji"));
+            return Err(self.error("expected a key or section name"));
         }
         Ok(key)
     }
@@ -143,7 +143,7 @@ impl Parser {
             Some('"' | '\'') => self.string().map(Value::Str),
             Some('[') => self.list(),
             Some(c) if c != '\n' && c != '#' => self.scalar(),
-            _ => Err(self.error("brak wartości")),
+            _ => Err(self.error("missing value")),
         }
     }
 
@@ -165,7 +165,7 @@ impl Parser {
                 return Ok(Value::Float(x));
             }
         }
-        Err(self.error(&format!("nieprawidłowa wartość `{word}`")))
+        Err(self.error(&format!("invalid value `{word}`")))
     }
 
     fn string(&mut self) -> Res<String> {
@@ -173,7 +173,7 @@ impl Parser {
         let mut out = String::new();
         loop {
             match self.peek() {
-                None | Some('\n') => return Err(self.error("niezamknięty napis")),
+                None | Some('\n') => return Err(self.error("unclosed string")),
                 Some(c) if c == quote => {
                     self.next();
                     return Ok(out);
@@ -184,7 +184,7 @@ impl Parser {
                         Some('n') => '\n',
                         Some('t') => '\t',
                         Some(c @ ('"' | '\\')) => c,
-                        _ => return Err(self.error("nieobsługiwana sekwencja po `\\`")),
+                        _ => return Err(self.error("unsupported escape sequence after `\\`")),
                     });
                     self.next();
                 }
@@ -207,8 +207,8 @@ impl Parser {
                     return Ok(Value::List(items));
                 }
                 Some('"' | '\'') => items.push(self.string()?),
-                None => return Err(self.error("niezamknięta tablica")),
-                Some(_) => return Err(self.error("tablica może zawierać tylko napisy")),
+                None => return Err(self.error("unclosed array")),
+                Some(_) => return Err(self.error("an array may contain only strings")),
             }
             self.skip_blank();
             match self.peek() {
@@ -216,7 +216,7 @@ impl Parser {
                     self.next();
                 }
                 Some(']') => {}
-                _ => return Err(self.error("w tablicy oczekiwano `,` albo `]`")),
+                _ => return Err(self.error("expected `,` or `]` in the array")),
             }
         }
     }
@@ -252,6 +252,6 @@ mod tests {
 
     #[test]
     fn error_names_the_line() {
-        assert!(parse("a = 1\nb =\n").unwrap_err().starts_with("linia 2"));
+        assert!(parse("a = 1\nb =\n").unwrap_err().starts_with("line 2"));
     }
 }

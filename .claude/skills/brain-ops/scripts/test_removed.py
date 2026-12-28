@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Does the "deliberately removed" zone show up, and is it enforced?
 
-    python test_removed.py            # exit 1 if anything fails
+    python3 test_removed.py            # exit 1 if anything fails
 
   A. a removal entry appears in INDEX under "Deliberately removed", with its four fields
   B. it is NOT also listed again under Active knowledge

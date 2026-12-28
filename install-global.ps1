@@ -77,6 +77,42 @@ function Test-IsReparsePoint([string]$Path) {
     return [bool]($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint)
 }
 
+# Classifies an existing global skill: 'missing', 'current' or 'old'.
+#   current = a link that points at this clone, or a SKILL.md that mentions 1.15.0
+#   old     = a SKILL.md without 1.15.0, or a folder with no SKILL.md at all
+# Read-only: nothing is changed or deleted here.
+function Get-GlobalSkillState([string]$Path, [string]$ExpectedTarget) {
+    if (-not (Test-Path -LiteralPath $Path)) { return 'missing' }
+    if (Test-IsReparsePoint $Path) {
+        $target = (Get-Item -LiteralPath $Path -Force).Target
+        if ($target) {
+            foreach ($t in @($target)) {
+                if ($t.TrimEnd('\') -ieq $ExpectedTarget.TrimEnd('\')) { return 'current' }
+            }
+        }
+    }
+    $md = Join-Path $Path 'SKILL.md'
+    if (-not (Test-Path -LiteralPath $md)) { return 'old' }
+    $text = Get-Content -LiteralPath $md -Raw -Encoding UTF8
+    if ($text -and $text.Contains('1.15.0')) { return 'current' }
+    return 'old'
+}
+
+# Names of the four brain skills that must be checked for old global copies.
+$nazwyBrain = @('brain', 'brain-init', 'brain-ops', 'brain-memory')
+
+function Write-ShadowWarning([string[]]$Names, [string]$SkillsDir) {
+    if (-not $Names -or $Names.Count -eq 0) { return }
+    Write-Warning ("Older global skills found in {0}: {1}" -f $SkillsDir, ($Names -join ', '))
+    Write-Host '  A global skill in ~\.claude\skills OVERRIDES (shadows) the project skill of the same name,'
+    Write-Host '  so the old global skills win over the new 1.15.0 skills inside your projects.'
+    Write-Host '  To update, run:'
+    Write-Host '      powershell -ExecutionPolicy Bypass -File .\install-global.ps1 -Force'
+    Write-Host '  -Force replaces the existing skills with links to this clone and keeps a backup of'
+    Write-Host '  every real directory as <name>.bak-<timestamp>. Alternatively, move the old global'
+    Write-Host '  skill folders away manually (nothing is deleted by this script without -Force).'
+}
+
 $klon = $PSScriptRoot
 $zrodlo = Join-Path $klon '.claude\skills'
 $cel = Join-Path $env:USERPROFILE '.claude\skills'
@@ -87,6 +123,18 @@ if (-not (Test-Path -LiteralPath $cel)) { New-Item -ItemType Directory -Path $ce
 
 $skille = Get-ChildItem -LiteralPath $zrodlo -Directory | Where-Object { $_.Name -like 'brain*' }
 if (-not $skille) { throw "No brain* skills found in $zrodlo." }
+
+# Explicit check of existing global brain skills, before anything is linked.
+$staleBefore = @()
+foreach ($n in $nazwyBrain) {
+    $p = Join-Path $cel $n
+    $stan = Get-GlobalSkillState $p (Join-Path $zrodlo $n)
+    if ($stan -eq 'old') { $staleBefore += $n }
+    if ($stan -ne 'missing') { Write-Host ("found   {0,-14} in {1} ({2})" -f $n, $cel, $stan) }
+}
+if ($staleBefore.Count -gt 0 -and $overwrite) {
+    Write-Host ("Old global skills will be replaced (-Force): {0}" -f ($staleBefore -join ', '))
+}
 
 foreach ($s in $skille) {
     $link = Join-Path $cel $s.Name
@@ -127,6 +175,13 @@ foreach ($s in $skille) {
     Write-Host ("linked  {0,-14} -> {1}" -f $s.Name, $s.FullName)
 }
 
+# Skills left untouched (no -Force) may still be old and shadow the new ones.
+$staleAfter = @()
+foreach ($n in $nazwyBrain) {
+    if ((Get-GlobalSkillState (Join-Path $cel $n) (Join-Path $zrodlo $n)) -eq 'old') { $staleAfter += $n }
+}
+Write-ShadowWarning $staleAfter $cel
+
 if (-not $SkipBrainSearch) {
     $crate = Join-Path $klon 'tools\brain-search'
     $cargo = Get-Command cargo -ErrorAction SilentlyContinue
@@ -161,6 +216,10 @@ if (-not $SkipBrainSearch) {
             }
         }
     }
+}
+
+if ($staleAfter.Count -gt 0) {
+    Write-Warning ("Reminder: old global skills still shadow 1.15.0: {0}. Re-run with -Force (see above)." -f ($staleAfter -join ', '))
 }
 
 if ($SkipHooks) { Write-Host "`nHooks left alone (-SkipHooks)."; return }

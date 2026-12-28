@@ -37,7 +37,7 @@ pub fn parse(text: &str) -> Result<Json, String> {
     let value = p.value(0)?;
     p.skip_spaces();
     if p.pos != text.len() {
-        return Err(p.error("zbędny tekst po wartości"));
+        return Err(p.error("unexpected text after the value"));
     }
     Ok(value)
 }
@@ -53,7 +53,7 @@ impl<'a> Parser<'a> {
     }
 
     fn error(&self, message: &str) -> String {
-        format!("nieprawidłowy JSON, bajt {}: {}", self.pos, message)
+        format!("invalid JSON, byte {}: {}", self.pos, message)
     }
 
     fn skip_spaces(&mut self) {
@@ -71,7 +71,7 @@ impl<'a> Parser<'a> {
 
     fn value(&mut self, depth: usize) -> Result<Json, String> {
         if depth > MAX_DEPTH {
-            return Err(self.error("zbyt głębokie zagnieżdżenie"));
+            return Err(self.error("nesting too deep"));
         }
         self.skip_spaces();
         match self.rest().chars().next() {
@@ -82,7 +82,7 @@ impl<'a> Parser<'a> {
             _ if self.accept("true") => Ok(Json::Bool(true)),
             _ if self.accept("false") => Ok(Json::Bool(false)),
             _ if self.accept("null") => Ok(Json::Null),
-            _ => Err(self.error("oczekiwano wartości")),
+            _ => Err(self.error("expected a value")),
         }
     }
 
@@ -91,7 +91,7 @@ impl<'a> Parser<'a> {
         let end = rest.find(|c: char| !matches!(c, '0'..='9' | '-' | '+' | '.' | 'e' | 'E')).unwrap_or(rest.len());
         let digits = &rest[..end];
         if digits.parse::<f64>().is_err() {
-            return Err(self.error("nieprawidłowa liczba"));
+            return Err(self.error("invalid number"));
         }
         self.pos += end;
         Ok(Json::Number(digits.to_string()))
@@ -111,7 +111,7 @@ impl<'a> Parser<'a> {
                 return Ok(Json::Array(items));
             }
             if !self.accept(",") {
-                return Err(self.error("oczekiwano `,` albo `]`"));
+                return Err(self.error("expected `,` or `]`"));
             }
         }
     }
@@ -126,12 +126,12 @@ impl<'a> Parser<'a> {
         loop {
             self.skip_spaces();
             if !self.rest().starts_with('"') {
-                return Err(self.error("oczekiwano nazwy pola"));
+                return Err(self.error("expected a field name"));
             }
             let key = self.string()?;
             self.skip_spaces();
             if !self.accept(":") {
-                return Err(self.error("oczekiwano `:`"));
+                return Err(self.error("expected `:`"));
             }
             fields.insert(key, self.value(depth + 1)?);
             self.skip_spaces();
@@ -139,7 +139,7 @@ impl<'a> Parser<'a> {
                 return Ok(Json::Object(fields));
             }
             if !self.accept(",") {
-                return Err(self.error("oczekiwano `,` albo `}`"));
+                return Err(self.error("expected `,` or `}`"));
             }
         }
     }
@@ -149,14 +149,14 @@ impl<'a> Parser<'a> {
         let mut out = String::new();
         loop {
             let rest = self.rest();
-            let end = rest.find(['"', '\\']).ok_or_else(|| self.error("niezamknięty napis"))?;
+            let end = rest.find(['"', '\\']).ok_or_else(|| self.error("unclosed string"))?;
             out.push_str(&rest[..end]);
             self.pos += end;
             if self.accept("\"") {
                 return Ok(out);
             }
             self.pos += 1;
-            let escape = self.rest().chars().next().ok_or_else(|| self.error("niezamknięty napis"))?;
+            let escape = self.rest().chars().next().ok_or_else(|| self.error("unclosed string"))?;
             self.pos += escape.len_utf8();
             out.push(match escape {
                 '"' | '\\' | '/' => escape,
@@ -166,14 +166,14 @@ impl<'a> Parser<'a> {
                 'b' => '\u{8}',
                 'f' => '\u{c}',
                 'u' => self.unicode_escape()?,
-                _ => return Err(self.error("nieznana sekwencja po `\\`")),
+                _ => return Err(self.error("unknown escape sequence after `\\`")),
             });
         }
     }
 
     fn hex4(&mut self) -> Result<u32, String> {
         let digits = self.rest().get(..4).filter(|h| h.bytes().all(|b| b.is_ascii_hexdigit()));
-        let code = digits.and_then(|h| u32::from_str_radix(h, 16).ok()).ok_or_else(|| self.error("nieprawidłowe `\\u`"))?;
+        let code = digits.and_then(|h| u32::from_str_radix(h, 16).ok()).ok_or_else(|| self.error("invalid `\\u`"))?;
         self.pos += 4;
         Ok(code)
     }

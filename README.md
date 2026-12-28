@@ -32,6 +32,15 @@ cp -r claude-code-genesis/.claude/skills/brain* your-project/.claude/skills/
 On Windows, `install-global.ps1` links the skills into `~/.claude/skills` for every
 project and can build `brain-search` when Rust is installed (see below).
 
+**Old global skills shadow new ones.** A skill in `~/.claude/skills` overrides a project
+skill of the same name. If you installed `brain`, `brain-init`, `brain-ops` or
+`brain-memory` globally before 1.15.0, those older copies win over the 1.15.0 skills in
+your projects. `install-global.ps1` checks for them and prints a warning with the update
+command: `powershell -ExecutionPolicy Bypass -File .\install-global.ps1 -Force`. It
+replaces the existing skills with links to this clone and keeps a backup of real
+directories as `<name>.bak-<timestamp>`. You can also move the old global skill folders
+away by hand.
+
 Then use them in any Claude Code session:
 
 ```
@@ -100,7 +109,7 @@ BRAIN/
 │   ├── handoffs/    # Cross-model transfer docs
 │   └── <project>/   # decisions/, bugs/, ... for one project
 ├── areas/           # Ongoing responsibilities: learnings/, patterns/, glossary/
-├── resources/       # Kept for later: reference/, specs/, experiments/
+├── resources/       # Kept for later: reference/, experiments/
 ├── archives/        # Closed or superseded notes, kept for history
 ├── inbox/           # New notes that do not have a place yet
 └── system/          # QUICK-REFERENCE.md, taxonomy.yaml, brain-search/ config

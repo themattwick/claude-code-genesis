@@ -13,6 +13,8 @@ metadata:
 
 # brain — BRAIN memory in the PARA layout (1.15.0)
 
+> Commands use `python3` (Linux/macOS). On Windows use `python` instead.
+
 Single entry point. Always start with the word **"brain"**. This skill routes and
 sets one rule for every command: **search first, then read a few notes**.
 

@@ -27,11 +27,11 @@ and say that the search was limited.
 1. **Bucket**, by how active the note is:
    - `projects/` — work with an end (a project, a task, its checkpoints and handoffs)
    - `areas/` — ongoing responsibilities with no end date (learnings, patterns, glossary)
-   - `resources/` — material kept for possible later use (reference, specs, experiments)
+   - `resources/` — material kept for possible later use (reference, experiments, specs and worksheets that are not decisions)
    - `archives/` — closed or superseded notes, kept for history
    - `inbox/` — new notes that do not have a place yet
 2. **Type folder** inside the bucket: `decisions/`, `learnings/`, `patterns/`, `bugs/`,
-   `checkpoints/`, `sessions/`, `handoffs/`, `glossary/`, `reference/`, `specs/`,
+   `checkpoints/`, `sessions/`, `handoffs/`, `glossary/`, `reference/`,
    `removed/`, `experiments/`.
 3. **Attachments** go in `attachments/<bundle>/` next to the note they belong to.
 

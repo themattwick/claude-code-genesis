@@ -28,22 +28,22 @@ impl Synonyms {
     pub fn parse(content: &str, text: &TextConfig) -> std::result::Result<Synonyms, String> {
         let (table, sections) = toml::parse(content)?;
         if let Some(unknown) = sections.iter().find(|s| !["grupy", "pomijane"].contains(&s.as_str())) {
-            return Err(format!("nieznana sekcja [{unknown}]"));
+            return Err(format!("unknown section [{unknown}]"));
         }
         let mut out = Synonyms::default();
         for ((section, key), value) in table {
             let Value::List(items) = value else {
-                return Err(format!("`{key}`: oczekiwano tablicy napisów"));
+                return Err(format!("`{key}`: expected an array of strings"));
             };
             let normalized: Vec<String> = items.iter().map(|i| normalize(i)).collect();
             if normalized.iter().any(|i| words(i).is_empty()) {
-                return Err(format!("`{key}`: hasło bez liter i cyfr"));
+                return Err(format!("`{key}`: entry without letters or digits"));
             }
             match (section.as_str(), key.as_str()) {
-                ("grupy", _) if normalized.len() < 2 => return Err(format!("`{key}`: grupa musi mieć co najmniej 2 hasła")),
+                ("grupy", _) if normalized.len() < 2 => return Err(format!("`{key}`: a group needs at least 2 entries")),
                 ("grupy", _) => out.groups.push(normalized.iter().map(|i| Entry::new(i, text)).collect()),
                 ("pomijane", "frazy") => out.phrases = normalized,
-                _ => return Err(format!("nieznany klucz `{key}`")),
+                _ => return Err(format!("unknown key `{key}`")),
             }
         }
         // Dłuższa fraza najpierw, żeby krótsza nie zostawiła jej resztek.

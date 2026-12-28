@@ -10,7 +10,7 @@ are separated so stale knowledge stops competing with current knowledge.
 Zero external dependencies — a minimal frontmatter parser keeps this portable.
 
 Usage:
-    python build_index.py [path-to-project-root]
+    python3 build_index.py [path-to-project-root]
 """
 import sys
 from datetime import datetime

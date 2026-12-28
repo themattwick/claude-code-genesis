@@ -5,7 +5,7 @@ _Loaded on demand from `SKILL.md`._
 
 Trigger: `brain hygiene`, before a handoff, or periodically.
 
-1. Run `python .claude/skills/brain-ops/scripts/brain_hygiene.py <project-root>`
+1. Run `python3 .claude/skills/brain-ops/scripts/brain_hygiene.py <project-root>`
    (optional `--days N` to change the staleness threshold).
 2. If `brain-search` is installed, also run `brain-search check --root BRAIN`: it
    checks that notes and the search configuration can be read, and writes nothing.

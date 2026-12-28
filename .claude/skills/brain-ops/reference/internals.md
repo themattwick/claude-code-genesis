@@ -20,9 +20,9 @@ imported documents live there as **evidence attached to an entry**. Drop a
 below it:
 
 ```
-BRAIN/resources/specs/my-map/prototype/WYNIK.md          <- an entry: the conclusion
-BRAIN/resources/specs/my-map/prototype/bundle/           <- material
-BRAIN/resources/specs/my-map/prototype/bundle/.not-brain-entries
+BRAIN/projects/my-map/prototype/WYNIK.md          <- an entry: the conclusion
+BRAIN/projects/my-map/prototype/bundle/           <- material
+BRAIN/projects/my-map/prototype/bundle/.not-brain-entries
 ```
 
 **Why a marker and not a name pattern or a type allowlist.** A pattern like

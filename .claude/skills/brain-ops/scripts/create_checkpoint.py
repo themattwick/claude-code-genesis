@@ -4,11 +4,11 @@ Creates a checkpoint in BRAIN/checkpoints/ from the mandatory-field schema
 (adapted from the ck skill in ECC, affaan-m/ECC, MIT).
 
 Usage:
-    python create_checkpoint.py "Short title" \\
+    python3 create_checkpoint.py "Short title" \\
         --summary "state in at most 10 words" \\
         --left-off "src/auth/session.py:88 - refresh test fails" \\
         --next "fix the refresh test" --next "run the full suite"
-    python create_checkpoint.py "Short title" --strict   # refuse without both fields
+    python3 create_checkpoint.py "Short title" --strict   # refuse without both fields
 
 `Left off` and `Next steps` are mandatory. Without them the file is still written
 (continuity beats nothing) with a warning - unless --strict, which refuses. The
@@ -17,13 +17,25 @@ until they are filled in. A checkpoint that is only a title looks like continuit
 and carries none.
 """
 import argparse
+import re
 import sys
+import unicodedata
 from datetime import datetime
 from pathlib import Path
 
 
 def slugify(title: str) -> str:
-    return title.lower().replace(" ", "-").replace(":", "").replace("/", "-")[:60]
+    """ASCII slug: any run of other characters becomes ONE hyphen."""
+    folded = title.lower().replace("ł", "l")
+    folded = unicodedata.normalize("NFKD", folded).encode("ascii", "ignore").decode("ascii")
+    slug = re.sub(r"[^a-z0-9]+", "-", folded).strip("-")[:60].strip("-")
+    return slug or "checkpoint"
+
+
+def yaml_quote(value: str) -> str:
+    """A YAML double-quoted scalar on one line."""
+    value = " ".join(value.split())
+    return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
 
 
 def find_target_dir() -> Path | None:
@@ -66,6 +78,7 @@ type: checkpoint
 status: active
 date: {now.strftime("%Y-%m-%d")}
 tags: []
+summary: {yaml_quote(summary.strip() or f"Checkpoint: {title}")}
 ---
 
 # Checkpoint — {title}

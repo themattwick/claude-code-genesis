@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Do the content checks and create_checkpoint.py --strict actually bite?
 
-    python test_validation.py         # exit 1 if anything fails
+    python3 test_validation.py         # exit 1 if anything fails
 
 Checks the EFFECT. Positive cases prove a good entry is left alone, negative cases
 prove a bad one is caught - a validator that flags nothing passes every positive case.

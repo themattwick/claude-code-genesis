@@ -1,4 +1,4 @@
-//! Błędy z kodem wyjścia: 1 = dane lub konfiguracja, 2 = złe użycie.
+//! Errors with an exit code: 1 = data or configuration, 2 = bad usage.
 use std::fmt;
 
 #[derive(Debug, PartialEq)]
@@ -26,16 +26,16 @@ impl fmt::Display for Error {
     }
 }
 
-/// Błąd danych z nazwą pliku na początku.
+/// A data error with the file name first.
 pub fn in_file(path: &std::path::Path, message: impl fmt::Display) -> Error {
     Error::Data(format!("{}: {}", path.display(), message))
 }
 
-/// Czyta plik jako UTF-8 (bez znacznika BOM); błąd zawsze podaje nazwę pliku.
+/// Reads a file as UTF-8 (without a BOM); an error always names the file.
 pub fn read_utf8(path: &std::path::Path) -> Result<String> {
-    let bytes = std::fs::read(path).map_err(|e| in_file(path, format!("nie można odczytać ({e})")))?;
+    let bytes = std::fs::read(path).map_err(|e| in_file(path, format!("cannot read ({e})")))?;
     let text = String::from_utf8(bytes)
-        .map_err(|e| in_file(path, format!("plik nie jest w UTF-8 (bajt {})", e.utf8_error().valid_up_to())))?;
+        .map_err(|e| in_file(path, format!("file is not valid UTF-8 (byte {})", e.utf8_error().valid_up_to())))?;
     Ok(match text.strip_prefix('\u{feff}') {
         Some(rest) => rest.to_string(),
         None => text,

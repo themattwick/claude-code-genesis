@@ -4,7 +4,7 @@
 
 Run it after any path change, directory move, or settings edit:
 
-    python test_hooks.py
+    python3 test_hooks.py
 
 It takes the commands from `~/.claude/settings.json`, so it exercises what will
 actually fire - not a path hard-coded here. If the hooks are not registered there, it

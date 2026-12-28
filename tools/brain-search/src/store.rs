@@ -15,7 +15,7 @@ pub fn index_path(dir: &Path) -> PathBuf {
 /// Zapisuje indeks do pliku tymczasowego i podmienia nim stary. Po błędzie stary indeks zostaje.
 pub fn save(index: &Index, dir: &Path) -> Result<u64> {
     let target = index_path(dir);
-    let failed = |e: std::io::Error| in_file(&target, format!("nie można zapisać indeksu ({e})"));
+    let failed = |e: std::io::Error| in_file(&target, format!("cannot write index ({e})"));
     let data = encode(index);
     std::fs::create_dir_all(dir).map_err(failed)?;
     let temporary = dir.join(format!("{FILE_NAME}.tmp-{}", std::process::id()));
@@ -33,10 +33,10 @@ pub fn save(index: &Index, dir: &Path) -> Result<u64> {
 pub fn load(dir: &Path, fingerprint: &str) -> Result<Index> {
     let path = index_path(dir);
     let data = std::fs::read(&path)
-        .map_err(|e| in_file(&path, format!("nie można odczytać indeksu ({e}); uruchom `brain-search index`")))?;
-    let index = decode(&data).ok_or_else(|| in_file(&path, "uszkodzony indeks; uruchom `brain-search index`"))?;
+        .map_err(|e| in_file(&path, format!("cannot read index ({e}); run `brain-search index`")))?;
+    let index = decode(&data).ok_or_else(|| in_file(&path, "corrupt index; run `brain-search index`"))?;
     if index.fingerprint != fingerprint {
-        return Err(in_file(&path, "indeks zbudowano z inną konfiguracją; uruchom `brain-search index`"));
+        return Err(in_file(&path, "index was built with a different configuration; run `brain-search index`"));
     }
     Ok(index)
 }

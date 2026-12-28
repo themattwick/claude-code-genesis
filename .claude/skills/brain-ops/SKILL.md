@@ -20,6 +20,8 @@ metadata:
 
 # brain-ops — BRAIN Operations Engine
 
+> Commands use `python3` (Linux/macOS). On Windows use `python` instead.
+
 Turns work into durable, retrievable knowledge — and retires it when it goes stale.
 Every operation below has preconditions, steps, and a defined output. Follow them
 rather than improvising, so results are repeatable across sessions and models.
@@ -37,7 +39,7 @@ Act at these points without waiting to be asked:
 | A domain term was coined, clarified, or redefined | `glossary/` entry | draft, then confirm |
 | Something was deliberately removed (a feature, a file, a dependency, an approach) | `removed/` entry | draft, then confirm |
 | An external fact worth remembering (repo location, API/vendor note) | `reference/` entry | write |
-| A spec/worksheet exists but isn't a settled decision yet | `specs/` entry | write |
+| A spec/worksheet exists but isn't a settled decision yet | entry in the project folder `projects/<project>/` or in `resources/reference/` | write |
 | A task or phase just completed | checkpoint | write |
 | Work changes phase: research → plan, plan → implementation | checkpoint | write |
 | An approach just failed and you are switching to another | checkpoint (what was tried, why it failed) | write |
@@ -77,7 +79,7 @@ In the PARA layout (brain 1.15.0) type folders live inside buckets:
 | handoffs | `BRAIN/projects/handoffs/` | `BRAIN/handoffs/` |
 | decisions, bugs | `BRAIN/projects/<project>/decisions/`, `.../bugs/` | `BRAIN/decisions/`, `BRAIN/bugs/` |
 | learnings, patterns, glossary | `BRAIN/areas/learnings/`, `areas/patterns/`, `areas/glossary/` | `BRAIN/learnings/`, ... |
-| reference, specs, experiments | `BRAIN/resources/reference/`, `resources/specs/`, `resources/experiments/` | `BRAIN/reference/`, `BRAIN/specs/` |
+| reference, experiments | `BRAIN/resources/reference/`, `resources/experiments/` | `BRAIN/reference/` (old bases may also have `BRAIN/specs/`, still read) |
 | removed | `BRAIN/archives/removed/` | `BRAIN/removed/` |
 | closed or superseded notes | moved to `BRAIN/archives/` | stay in place, `status` changes |
 
@@ -98,7 +100,7 @@ do not create the structure by hand here; that is `brain-init`'s job.
 
 Trigger: `brain checkpoint [description]`, or a capture trigger above.
 
-1. Run `python .claude/skills/brain-ops/scripts/create_checkpoint.py "<short title>"
+1. Run `python3 .claude/skills/brain-ops/scripts/create_checkpoint.py "<short title>"
    --summary "..." --left-off "..." --next "..." --next "..."` — it writes a
    timestamped file with frontmatter and the section skeleton, with the mandatory
    fields already filled. Without `--left-off` and `--next` it warns and leaves the
@@ -191,7 +193,7 @@ frontmatter. Then regenerate the index.
 Trigger: `brain index` or `brain reindex`.
 
 ```bash
-python .claude/skills/brain-ops/scripts/build_index.py <project-root>
+python3 .claude/skills/brain-ops/scripts/build_index.py <project-root>
 ```
 
 **Run this after any entry is written, retired, or edited.** Otherwise
