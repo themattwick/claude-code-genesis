@@ -23,6 +23,7 @@ WARNING: IT NEVER INTERRUPTS SESSION START. The exit code is always 0.
 import io
 import json
 import os
+import re
 import sys
 import time
 
@@ -79,6 +80,20 @@ def find_directory(cwd):
     return None
 
 
+def file_name(path):
+    """Last component after / or \\, case-folded: the same answer on every OS."""
+    return re.split(r"[\\/]", path)[-1].casefold()
+
+
+def owner(text):
+    """Transcript file name from the LAST `Session transcript` line, or None when
+    the owner is unknown. Earlier lines can be quotes inside the note."""
+    paths = re.findall(r"^Session transcript: `(.*)`[ \t]*$", text, re.MULTILINE)
+    if not paths or paths[-1] == "unknown":
+        return None
+    return file_name(paths[-1])
+
+
 def unfinished(directory):
     """Skeletons that still have empty sections. Empty means: after the section
     heading there is nothing but the italic hint, or the next heading."""
@@ -101,7 +116,7 @@ def unfinished(directory):
             if not real:
                 empty += 1
         if empty:
-            found.append((path, empty))
+            found.append((path, empty, owner(text)))
     return found
 
 
@@ -113,10 +128,16 @@ def main():
         return 0
 
     waiting = safely(lambda: unfinished(directory), [])
+    transcript = data.get("transcript_path")
+    if transcript:
+        # Own checkpoints first; ownerless ones only when there are none of ours.
+        mine = file_name(str(transcript))
+        waiting = ([w for w in waiting if w[2] == mine]
+                   or [w for w in waiting if w[2] is None])
     if not waiting:
         return 0            # silence when there is nothing to do
 
-    path, empty = waiting[0]
+    path, empty = waiting[0][:2]
     print(
         "UNFINISHED PRE-COMPACTION CHECKPOINT.\n"
         "The `PreCompact` hook wrote a skeleton: %s\n"
